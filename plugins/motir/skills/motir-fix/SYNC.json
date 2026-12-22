@@ -22,7 +22,7 @@
   {
     "corpusPath": "prompts/fix.md",
     "heading": "THE FIX — `run.md` § *YOUR CI WENT RED*, under the CLI's five-attempt cap",
-    "sha256": "88bacab679695be60a4d7ad54369433ad5adbbeb634dff6c33c83c5db217a3cc"
+    "sha256": "d854ef0307c80a2c5d6aa25842112fb1848b0e84ac769374a967f984f5f935e2"
   },
   {
     "corpusPath": "prompts/fix.md",
@@ -32,7 +32,7 @@
   {
     "corpusPath": "prompts/fix.md",
     "heading": "THE CLOSE — `close_work_item_repair` on EVERY exit path",
-    "sha256": "5da9693b6737cb758fd93723a39e0b521add4dd446c4c63de82f8977d224e070"
+    "sha256": "89553d9fc61b13e664f16465a793fa88503cde296c2c486758bb7cf4ec0f5aa8"
   },
   {
     "corpusPath": "prompts/fix.md",
@@ -42,6 +42,6 @@
   {
     "corpusPath": "prompts/fix.md",
     "heading": "WHAT THIS PROTOCOL NEVER DOES",
-    "sha256": "62687776a292adfc5f2476ccc3199c05bd18571d01d80569e72eb88f08acce09"
+    "sha256": "c2d14c87025b855ae69655ba921af85a3b65a14a6f4fc1dee67a68581349ae1e"
   }
 ]

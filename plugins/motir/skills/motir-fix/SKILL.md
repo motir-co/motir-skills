@@ -77,7 +77,7 @@ The three repair tools:
 |---|---|
 | `claim_work_item_repair { key }` | takes the repair lock and hands you `runId`, `repairClass`, `acceptanceRefusal` and the `pullRequests` — each `{ repo, number, url, headRef, baseRef, ci, failingChecks, queueExit }` |
 | `touch_work_item_repair { key, runId }` | keeps the repair alive; `open: false` means it was closed under you |
-| `close_work_item_repair { key, runId, outcome }` | ends it — `outcome` is `green`, `gave_up`, `halted` or `interrupted`. Safe to repeat |
+| `close_work_item_repair { key, runId, outcome, reason? }` | ends it — `outcome` is `green`, `gave_up`, `halted`, `interrupted` or `nothing_to_fix` (which needs a `reason`). Safe to repeat |
 
 **The repair writes no status and no assignee.** The card reads *being fixed* by you while the repair
 is open, and green checks move it on by themselves. A repair **silent for five minutes is dead** — the
@@ -170,8 +170,18 @@ Then, for each pull request, in its worktree:
    keep waiting; waiting never counts as an attempt. **Red** ⇒ the next attempt.
 
 **Five fixing attempts is the cap** — the same as the `motir fix` CLI. A sixth red ⇒ step 6 with
-`gave_up`. **An attempt that pushed nothing** (the queue still names the same head) ⇒ step 6 with
-`halted`: repeating it only spends attempts. **A failure you cannot fix** — not in the diff, needs a
+`gave_up`. **A merge-queue failure the pull request did not cause ends as nothing to fix, with no
+push** — a flaky test, a runner or network fault, a break in another queued pull request or on the base
+that is already fixed. **Read the queue's failing log first** (the check `queueExit` names); only when it
+shows the failure is not this branch's, step 6 with `nothing_to_fix` and a `reason` naming the failing
+check and why the pull request did not cause it. **Push no empty commit and no merge of the base only
+to get a new head**: the server opens the merge gate again at the same head and a person decides
+whether to queue it again. **Never for a conflict, a pull request `behind` its base, a failure the
+branch causes, or a pull request whose own checks are failing or running** — the server checks the
+pull requests and refuses with what is wrong, writing nothing, and the repair stays open. Never
+approve, merge or queue the pull request yourself. **An attempt that pushed nothing and is not nothing
+to fix** (the queue still names the same head and you cannot say the pull request did not cause it) ⇒
+step 6 with `halted`: repeating it only spends attempts. **A failure you cannot fix** — not in the diff, needs a
 decision, the card itself is wrong — ⇒ step 6 with `halted`, and say what you found.
 
 ### 5. An acceptance re-run
@@ -209,23 +219,24 @@ problem is what a reviewer saw in the acceptance video; `acceptanceRefusal` carr
 
 ### 6. Close it — on every exit
 
-`close_work_item_repair { key, runId, outcome }`:
+`close_work_item_repair { key, runId, outcome }` (plus `reason` for `nothing_to_fix`):
 
 | how it ended | `outcome` |
 |---|---|
 | every pull request green and up to date with its base — no `behind`, no `dirty` (and, on a re-run, the receipt published — by CI where the lane publishes) | `green` |
 | the five attempts are spent | `gave_up` |
-| a checkout stop, a failure you could not fix, an attempt that pushed nothing, a structural re-run, a failed recording, an error | `halted` |
+| a merge-queue failure you read in the log and the pull request did not cause, every pull request otherwise clean — with a `reason` (step 4) | `nothing_to_fix` |
+| a checkout stop, a failure you could not fix, a structural re-run, a failed recording, an error | `halted` |
 | the person stopped you, or the session is ending first | `interrupted` |
 
 **No exit skips it** — an error or a failed tool call included; if the close itself times out, call it
-again. A repair left open reads *being fixed* for five more minutes and refuses every other fixer. The
+again. A `nothing_to_fix` the server refuses (`REPAIR_NOTHING_TO_FIX_REFUSED`) closed nothing: read what it names, fix that, and close with the outcome that is true. A repair left open reads *being fixed* for five more minutes and refuses every other fixer. The
 only exit without a close is step 3's `open: false`, where it is already closed.
 
 A green repair whose lane publishes closes `green` once the spec is confirmed green — do not hold it open
 waiting for CI's publish step.
 
-**And the close is your only write to the card:** no `transition_status`, no link, no merge.
+**And the close is your only write to the card** (on `nothing_to_fix` the server itself leaves your reason on the card and asks the merge question again): no `transition_status`, no link, no merge.
 
 ### 7. Report
 
