@@ -19,8 +19,8 @@ run `/mcp` and authenticate `motir`; otherwise follow <https://motir.co/docs/mcp
 a connection error or a 401, stop and report what you were about to do.
 
 **Do not ask the person to choose how to review.** A detail this procedure leaves open is decided by
-the repository's own conventions (its `CLAUDE.md` / `AGENTS.md`, its coding convention) and, where they
-are silent, the established practice for the stack.
+the repository's own conventions (its coding convention, `get_coding_convention`, and its `CLAUDE.md` /
+`AGENTS.md`) and, where they are silent, the established practice for the stack.
 
 ## 1. Resolve the target
 
@@ -45,6 +45,14 @@ are silent, the established practice for the stack.
 - Note each pull request's head commit (`gh pr view <n> --json headRefOid`). The **delivery-set
   version** you review is every pull request of a run target as `owner/name#number@headSha`, sorted,
   comma-joined — the verdict names it.
+- **Read the coding convention of every repository the pull requests touch**, once each, before you
+  judge any code: `get_coding_convention { projectKey, repo }`, with the card's project key and the
+  repository's `owner/name`. Where the checkout has a `CLAUDE.md` or `AGENTS.md` at its root, read it as
+  the same kind of standard. The result names its `state`:
+  - `present` — the standard step 4 judges the change against. Note its version.
+  - `absent` — none is recorded. Review that repository without it; that is never a finding.
+  - `unavailable` — try once more, then review without it. `repo_not_in_project`, or a permission
+    refusal — review without it. In each case say in `summaryMd` that the convention was not checked.
 
 ## 3. Build the criteria checklist
 
@@ -67,6 +75,16 @@ Over the code in the pull requests, ask: does it do what the cards say, and is a
 criteria do not mention — a wrong branch, a missing state, an unhandled error, a tenant or permission
 hole, a test that cannot fail?
 
+- **Judge the change against each repository's coding convention** (step 2), rule by rule, for the code
+  the pull requests add or change:
+  - A break of a rule is a finding. It **quotes the rule**, with the file and line that breaks it, and is
+    ranked by what the break costs, like any other finding.
+  - A rule the convention marks **Recommended** is a target, not the repository's habit: breaking it is a
+    nit, unless the break is a defect in its own right (a swallowed error that hides a failure).
+  - Where an acceptance criterion explicitly requires what a rule forbids, **the card wins**: say so in
+    `summaryMd` and do not send the card back for it.
+  - Code the pull requests did not touch is never a finding for breaking a rule, and an old break that
+    is only a matter of style is not a bug to log either.
 - Use your own code-review skill if you have one, **without posting anything**; otherwise read the diff
   file by file with those questions.
 - **Verify every finding before you report it**: read the code it names, or run only the one test file
@@ -121,7 +139,8 @@ neither.
 
 - Submit with `submit_review_verdict { key, verdict, subjectVersion, summaryMd, findingsMd, checklist,
   harness, model }`:
-  - `summaryMd` — what you concluded, naming every bug step 5 logged by its key.
+  - `summaryMd` — what you concluded, naming every bug step 5 logged by its key, and for each repository
+    the convention version you judged it against, or that none was recorded or it could not be read.
   - `findingsMd` — required and non-empty on `changes_requested`; every finding, ranked, with the
     checklist table at its top.
   - `checklist` — the rows of step 3, each `{ key, criterion, status, evidence }`; `evidence` is required
@@ -151,7 +170,8 @@ neither.
 
 ## 8. Report to the person
 
-The checklist (every row, with its evidence or what would settle it), the findings by rank, every bug
+The checklist (every row, with its evidence or what would settle it), the findings by rank, the
+coding convention each repository was judged against (its version, or why there was none), every bug
 you logged (its key and title, or the existing bug you added your evidence to), and each verdict you
 submitted with its outcome: `decided` (an awaiting review was decided), `recorded` (the project's review
 gate is off; it is on the card's record), or the refusal.
