@@ -22,7 +22,7 @@
   {
     "corpusPath": "prompts/run.md",
     "heading": "The CLOSE-OUT SWEEP — start of every `motir run` / `motir next` (`motir mark <id> done` is DEPRECATED)",
-    "sha256": "b50c0de3de532495bc26d55928f28dcf4b401a40fccb3392707bc30faae29ea2"
+    "sha256": "0f836808b1d0a3bcbbfd7e52d0221283aee4893b0f2e27c5736e36768f9b2cab"
   },
   {
     "corpusPath": "prompts/run.md",
@@ -42,7 +42,7 @@
   {
     "corpusPath": "prompts/run.md",
     "heading": "PR titles drive the status sync — NO LONGER: the LINK does, and the title is not even a FALLBACK",
-    "sha256": "d0c8155eabda95c8ae49e445e9c766152bdfed00794c37914b1c1b46221aab8f"
+    "sha256": "33d83b49149cbf7ef728c115633a62037e4e01cc3192022d35eaaf04b4bac73a"
   },
   {
     "corpusPath": "prompts/run.md",
@@ -72,12 +72,12 @@
   {
     "corpusPath": "prompts/run.md",
     "heading": "`motir run` (alias `motir next --run`)",
-    "sha256": "a4477c50f7aa8e19bd415a82fb04da0866179309f3d54ee4ebe40695d29d3497"
+    "sha256": "ef105e74cddbe6357ccbf2faa97b3de6134b677c3a80a248f215a33772a06533"
   },
   {
     "corpusPath": "prompts/run.md",
     "heading": "`motir run <parent>` — run a container ONE LAYER above leaves (one commit per child)",
-    "sha256": "1a6b9033a2678832c7c803c893eee56f5cefefb8396a49b87c4bb795b4db3e8c"
+    "sha256": "52a257be4d12bedb45664041a76b5ddb7d368f7bd66fa0278717c3dee569d843"
   },
   {
     "corpusPath": "prompts/_shared.md",
