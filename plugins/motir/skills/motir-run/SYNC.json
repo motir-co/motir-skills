@@ -1,13 +1,18 @@
 [
   {
     "corpusPath": "prompts/run.md",
+    "heading": "HOW TO READ THE CARD — what binds, what is a lead, and what to check first",
+    "sha256": "1fe4bff99707493ffbd96a8c9502605da5b435f91559bf0b0a003354b0b0719f"
+  },
+  {
+    "corpusPath": "prompts/run.md",
     "heading": "⚠️ BUILD THROUGH OR STOP — one test on the WHAT, before any re-plan",
-    "sha256": "9972258852481eff2dffc31677268ebdd4ee6adc6b113a5e421f06d03d6f9f0b"
+    "sha256": "6e6e6c3c4f96efa9891843b209b21c1468ec57bdb0f906546691dbe18d5452a0"
   },
   {
     "corpusPath": "prompts/run.md",
     "heading": "⚠️ A RUN NEVER ASKS ABOUT THE IMPLEMENTATION — it DECIDES what the plan left open by best practice, and RECORDS each decision",
-    "sha256": "0edde1d19de47428fb4cde7b92f44e55611761bff06333b10c6c5e9e8a0c9ed6"
+    "sha256": "8334cf4b352b1af6e7f6ff2e55e28f749d53593f7611cfe61b8ea5884b0dfefa"
   },
   {
     "corpusPath": "prompts/run.md",
@@ -17,7 +22,7 @@
   {
     "corpusPath": "prompts/run.md",
     "heading": "The CLOSE-OUT SWEEP — start of every `motir run` / `motir next` (`motir mark <id> done` is DEPRECATED)",
-    "sha256": "1855de6ee3a34e8ac6b20953a4f8fb064c9380913d83d1fbd87a03181cd4c7bd"
+    "sha256": "b50c0de3de532495bc26d55928f28dcf4b401a40fccb3392707bc30faae29ea2"
   },
   {
     "corpusPath": "prompts/run.md",
@@ -42,7 +47,7 @@
   {
     "corpusPath": "prompts/run.md",
     "heading": "Design-reference rule",
-    "sha256": "6a833c3786662eaafa7c9015fedbe93dea8772213fca1f1229104788ec545de1"
+    "sha256": "398330cdc17987aaff18727c4e1d2498c837019c03f651115bd666b0f0ab96e9"
   },
   {
     "corpusPath": "prompts/run.md",
@@ -57,22 +62,22 @@
   {
     "corpusPath": "prompts/run.md",
     "heading": "Code + tests — every implementation subtask ships BOTH (one deliverable, not two)",
-    "sha256": "dd7a0f60c25ba609be330dd8352e658f5bfb94a8b9c1faa00abab04430c18866"
+    "sha256": "48162f53ad78ca863f7068ca3cae75424fc2f84ff5f042ab24ab2614bd28a420"
   },
   {
     "corpusPath": "prompts/run.md",
     "heading": "⚠️ A RECORDED DEVIATION that names an OPEN defect is a `bug` to FILE — never a paragraph",
-    "sha256": "00b6a3905ae07aacaee1248451b3490ece1b5fa5fc5ba78172fe7ebf9ccd559c"
+    "sha256": "e3453c4499ab567b08d6f959c5d5ec6da0aaef9674c329d032caa657aa080f25"
   },
   {
     "corpusPath": "prompts/run.md",
     "heading": "`motir run` (alias `motir next --run`)",
-    "sha256": "417f9e30fcf9cd96951373cd5612524a7c64846de99f6b6b869f4c626ab87f14"
+    "sha256": "a4477c50f7aa8e19bd415a82fb04da0866179309f3d54ee4ebe40695d29d3497"
   },
   {
     "corpusPath": "prompts/run.md",
     "heading": "`motir run <parent>` — run a container ONE LAYER above leaves (one commit per child)",
-    "sha256": "2ba96d7ccaf411ea477a6820fbc55984d5bc6858ffeaff4e609c47ac58002259"
+    "sha256": "1a6b9033a2678832c7c803c893eee56f5cefefb8396a49b87c4bb795b4db3e8c"
   },
   {
     "corpusPath": "prompts/_shared.md",

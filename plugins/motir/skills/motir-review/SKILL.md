@@ -1,6 +1,6 @@
 ---
 name: motir-review
-description: Review a Motir card's pull requests against the card and every card under it, then hand Motir ONE verdict — `motir review <KEY>` or `motir review <PR URL>`. Use when the user asks to review a card, review this PR, review a story before it merges, or says a review is waiting for their own review agent. This is the INTERACTIVE review a person runs from their own coding agent with their own Motir sign-in, not Motir's hosted review container. It builds one checklist row per acceptance criterion across the card tree, runs a correctness pass over the code, and submits one verdict per run target through `submit_review_verdict`. A defect it finds that the verdict cannot carry — in code the pull requests did not touch, or one that belongs to another card — it logs as a bug the way `motir log bug` files one. It never approves, merges, pushes, claims, changes a status, edits a card or posts to the pull request; the verdict and the bugs it logs are its only writes, and a person still approves the merge.
+description: Review a Motir card's pull requests against the card and every card under it, then hand Motir ONE verdict — `motir review <KEY>` or `motir review <PR URL>`. Use when the user asks to review a card, review this PR, review a story before it merges, or says a review is waiting for their own review agent. This is the INTERACTIVE review a person runs from their own coding agent with their own Motir sign-in, not Motir's hosted review container. It builds one checklist row per acceptance criterion and uncovered promised result, runs a correctness pass over the code, and submits one verdict per run target through `submit_review_verdict`. A defect it finds that the verdict cannot carry — in code the pull requests did not touch, or one that belongs to another card — it logs as a bug the way `motir log bug` files one. It never approves, merges, pushes, claims, changes a status, edits a card or posts to the pull request; the verdict and the bugs it logs are its only writes, and a person still approves the merge.
 ---
 
 # `motir review <KEY | PR URL>` — review a card and hand Motir the verdict
@@ -38,6 +38,11 @@ the repository's own conventions (its coding convention, `get_coding_convention`
 
 - Read the target and **every descendant** (`get_work_item` on each child, down to the leaves): its
   body, its acceptance criteria, and its How to test where it has one.
+- **Read what the run recorded, before you judge anything:** its decisions and its deviations from the plan.
+  They are in the **Run discrepancy** record of each card (`search_run_records { projectKey, workItemKey }`
+  finds its runs, `get_run_record` reads one) and in the pull request's description, under *Decisions the run made* and *Deviations from the plan*. A
+  recorded deviation tells you which route the run took and why; one that breaks a promise is still
+  `not_met` (step 3).
 - Collect every pull request the cards deliver. Check each one out **read-only** at its head:
   `gh pr checkout <n> --detach` into a clean worktree, or `git fetch origin pull/<n>/head` and
   `git worktree add --detach <dir> FETCH_HEAD`. Never switch branches in a dirty tree and never push.
@@ -56,7 +61,8 @@ the repository's own conventions (its coding convention, `get_coding_convention`
 
 ## 3. Build the criteria checklist
 
-One row per acceptance criterion, across the target and every descendant, each with the card's key:
+One row per acceptance criterion, and per promise no criterion covers, across the target and every
+descendant, each with the card's key:
 
 | status | when |
 |---|---|
@@ -64,6 +70,14 @@ One row per acceptance criterion, across the target and every descendant, each w
 | `not_met` | the code does not do it, or does something else. |
 | `cannot_tell` | you could not settle it — say what would (a manual click-path, a secret you lack). Never guess. |
 
+- **Then one more row for each result or contract in Deliverables that no criterion covers**, on this card
+  and on every card under it: a route with its fields, answers and refusals, a name other work uses, a
+  format, what a person sees. It is judged exactly like a criterion, with the same three statuses.
+- **A file list gets no row.** An older card may list files, tests or helpers in its Deliverables: they said
+  where to look. Which files changed, or did not, is never a finding on its own.
+- **The Approach is direction, not a promise.** Leaving it is no finding when the results, the contracts and
+  the criteria hold, recorded or not. A defect the route the run took causes is still a finding, like any
+  other defect.
 - **No row is `met` without evidence.** A row you cannot evidence is `cannot_tell`.
 - A card that states **no acceptance criteria** is a row of its own, and a finding — never a pass.
 - A **cancelled or archived** descendant is listed as skipped and not reviewed.

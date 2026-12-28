@@ -7,6 +7,6 @@
   {
     "corpusPath": "prompts/run.md",
     "heading": "The CLOSE-OUT SWEEP — start of every `motir run` / `motir next` (`motir mark <id> done` is DEPRECATED)",
-    "sha256": "1855de6ee3a34e8ac6b20953a4f8fb064c9380913d83d1fbd87a03181cd4c7bd"
+    "sha256": "b50c0de3de532495bc26d55928f28dcf4b401a40fccb3392707bc30faae29ea2"
   }
 ]

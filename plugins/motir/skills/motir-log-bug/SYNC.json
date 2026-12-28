@@ -7,11 +7,11 @@
   {
     "corpusPath": "prompts/log-bug.md",
     "heading": "Placement — an EDGE keeps the bug in its RUNNABLE CONTAINER; otherwise the `Bugs` folder",
-    "sha256": "33ad754759e8b03b2f9c46f4e531bf90890dc6e1a129378fed8620b4cf8b2031"
+    "sha256": "4005ac82a989cfb8d787e09e85d2631a31a31400f043ad2d958d85eb9c4c68be"
   },
   {
     "corpusPath": "prompts/log-bug.md",
     "heading": "Procedure",
-    "sha256": "b492f13a78594005f21f4e1719db5910ceacbfdef1751a092569582692c3feed"
+    "sha256": "7f6e0350b9fa6fad7429d2f96b82f4f32e06594c4936310a73a05a2d0d20c6b4"
   }
 ]
