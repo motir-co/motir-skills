@@ -478,6 +478,11 @@ report that you stopped and why. Never write the plan or the missing cards yours
 - **A child that cannot be committed stops only its own chain**: a `manual` child (the person does it),
   a design the user has not approved yet, or a child whose WHAT breaks (step 8's STOP, anchored at that
   child). Run every other ready child.
+- **A child that gains a blocker OUTSIDE the story mid-run stops the whole story, not only its own chain.**
+  It looks like an ordinary wait, but the last child cannot land until that outside card is done, so the
+  pull request stays a draft and every child already committed waits with it. After wiring any edge into a
+  child, `validate_work_item` the PARENT: `valid: false` names the pair. Say so in the report, with the ways
+  out: bring the blocker into the story, move the waiting child out of it, or wait for the blocker.
 - **A `manual` / `executor: human` child must be reported to Motir, not only named in your summary —
   and only when the run REACHES it in `blocked_by` order.** The opening step still needs you to hold it,
   so claim it like every child, but report nothing about it then. Its turn comes when every one of its
