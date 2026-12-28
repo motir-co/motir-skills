@@ -151,6 +151,15 @@ refuses to merge either state however green the checks are, so this merge is the
 not count as one of the five attempts. (`blocked` is a review or rule GitHub waits on — not a code
 change.) The claim's `pullRequests` do not say which state they are in yet, so GitHub is the source.
 
+**A repair keeps what the card promised.** Read the card first (`get_work_item`), and its children when it
+is a story: the outcome, every acceptance criterion, and every result and contract in **Deliverables** (a
+route with its fields and answers, a name other work uses, a format, what a person sees) stay as they are,
+because other work may already rely on them. You may leave the Approach, which is direction, and a file
+list under Deliverables is a place to look. **When only a changed promise would do it** — a check can pass,
+or a finding or a conflict be settled, only by changing one of these — do not change the promise and do not
+weaken the check. Push nothing for it: step 6 with `halted`, saying which check it is, which promise it goes
+against and why no other fix works. A person decides.
+
 Then, for each pull request, in its worktree:
 
 1. **Merge the base first** — `git fetch origin && git merge origin/<baseRef>`, a merge, never a
@@ -251,6 +260,7 @@ green (CI moves the card), or look at the named failure and run `motir fix <KEY>
 - A new branch or a new pull request — every push goes to a pull request's own `headRef`.
 - A status or assignee change, a pull-request link, or a merge.
 - A second repair over a `taken` one, or a push after a touch answered `open: false`.
+- A changed promise — a result or contract the card states — or a weakened check, to make a check pass.
 - A reset, removal, clean, stash or re-point of a worktree you did not create.
 - A claimed repair left open.
 - An acceptance video recorded before CI is green, reported without a receipt id, or a receipt CI

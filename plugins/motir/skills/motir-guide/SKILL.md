@@ -48,7 +48,7 @@ source. `origin/main` is authoritative, not `HEAD`: when the two hashes differ, 
    `planning` rather than Blocked.
 2. `prompts/guide.md` — the protocol in full: select and refuse, claim or resume, take or derive the
    steps, one step at a time, read-only validation, tick, correcting the card on the person's yes, stop
-   anywhere, a step that cannot be done as written, the close and the never-list. It cites `prompts/plan-rules/type-manual.md` (how a step is
+   anywhere, a step that cannot be done as written, the close and the never-list. It cites `prompts/plan-steps.json` (how a step is
    written), `prompts/mark.md` (the no-pull-request close) and `prompts/run.md` (the re-plan path) —
    read each where it points.
 

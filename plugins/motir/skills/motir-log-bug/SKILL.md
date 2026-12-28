@@ -47,7 +47,7 @@ source. `origin/main` is authoritative, not `HEAD`: when the two hashes differ, 
 2. `prompts/log-bug.md` — the protocol in full: the mandatory `<text>`, debug-it-first, the
    out-of-scope rule, the placement (an edged bug stays in its runnable container, an edge-less one is
    filed into the `Bugs` folder), the wiring and the scheduling.
-3. `prompts/plan-rules/kind-bug.md` — the acceptance-criteria rules for a defect's body.
+3. `prompts/plan-steps.json` — the exported planning rules, for the acceptance criteria of a defect's body.
 4. `prompts/run.md` — only when the root cause is a card the PLAN got wrong. That is not a bug this
    command files: `motir log bug` never files into `Bugs / Planning bugs`, which only `run.md`'s stop
    mechanics and the planning procedure write.

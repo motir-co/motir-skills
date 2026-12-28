@@ -61,7 +61,7 @@ A defect out of the card's scope goes through `motir-log-bug`.
 > Condenses `prompts/run.md` § *A RUN NEVER ASKS ABOUT THE IMPLEMENTATION*, § *The CLOSE-OUT SWEEP*, § *A RUN ASSIGNS THE CARD*, § *A RUNBOOK RUN PUTS
 > ITSELF ON THE RUN RECORD*, § *Worktree rules*,
 > § *PR titles drive the status sync*, § *Design-reference rule*, § *YOUR CI WENT RED*, § *The how-to-test
-> rule*, § *BUILD THROUGH OR STOP*, § *A RECORDED DEVIATION … is a `bug` to FILE*, § *WHEN THE `motir-plan` SKILL IS NOT
+> rule*, § *HOW TO READ THE CARD*, § *BUILD THROUGH OR STOP*, § *A RECORDED DEVIATION … is a `bug` to FILE*, § *WHEN THE `motir-plan` SKILL IS NOT
 > AVAILABLE*, § *`motir run`* and § *`motir run <parent>`*, and `prompts/_shared.md` § *Status tracks
 > the PR lifecycle* — as of the hashes in [`SYNC.json`](SYNC.json).
 
@@ -83,10 +83,11 @@ answer. **A detail the card and its plan leave open is yours to decide, in this 
    in the space do. Look it up when you are not sure; a remembered claim is not a check.
 
 **Take the best-practice option even when it is more work.** Never choose an option because it is the
-easiest, the smallest or the quickest to ship — there is no "simplest option" fallback. **Record every
-decision** with step 6's `record_run_discrepancy` call, as `decisions`. That is about the HOW: if the open
-question would change the WHAT — the card's outcome or an acceptance criterion — the *card itself* is
-wrong, and that is step 8, an action, not a question.
+easiest, the smallest or the quickest to ship — there is no "simplest option" fallback. **Record each
+decision a reviewer would want to know** with step 6's `record_run_discrepancy` call, as `decisions`. That
+is about the HOW: if the open question would change the WHAT — the card's outcome, its boundary, an
+acceptance criterion, or a result or contract in its Deliverables — the *card itself* is wrong, and that is
+step 8, an action, not a question.
 
 ### The status ladder — who moves what
 
@@ -155,6 +156,20 @@ Before picking anything up, look at the branches and worktrees earlier runs left
 - **`dispatch_prompt { key }`** — the server-assembled prompt for this card: context, what to do,
   acceptance criteria and the git workflow. Follow it; do not rewrite it. Its `targetRepo` says which
   repository the card ships in.
+- **Know what binds, what is a lead, and what to check first:**
+  - **What binds — deliver it as the card states it:** the outcome; every acceptance criterion; the scope
+    boundary; and every result and contract in **Deliverables** — a route with its fields, answers and
+    refusals, a name, a format, what a person sees. Other work may rely on it, so a contract you cannot
+    deliver as stated is step 8's STOP, exactly like a criterion you cannot meet.
+  - **What is a lead — where the plan points you:** the **Approach** is the direction to follow, with its
+    reasons; when the code shows a better route to the same result, take it and record it, and never stop
+    for it. **Context refs** are where to start reading. A file, a test or a helper named anywhere on the
+    card, a file list under Deliverables included, is a place to look: you find which files change and
+    which tests your change breaks. A file the card does not name is not out of scope, and one it names may
+    need no change.
+  - **What to check first — each point under *Assumptions*,** which the plan did not check, against the
+    current code before you build on it. True ⇒ build on it. False and everything that binds can still be
+    delivered ⇒ build on what the code shows. False and something that binds cannot ⇒ step 8's STOP.
 - **`latestRefusal` on the card is not null** ⇒ a reviewer sent it back: its note is what this attempt
   must change, and your pull request says how it did.
 - **A card that draws or changes a screen** builds against its approved design:
@@ -242,8 +257,8 @@ git worktree add ../<repo>-<KEY> -b <KEY>-<short-slug> origin/<default-branch>
 - **A `code` card ships the tests that cover its change, and owns the suites that already pin what it
   changes.** Grep the tests for every function, route, message and state you change, and update each
   suite that asserts the old behaviour in the same change set. A criterion that limits the diff to a
-  file list, or says no existing suite is modified, does not stop that update: make it, and record the
-  mismatch with `record_run_discrepancy` (step 6).
+  file list, or says no existing suite is modified, does not stop that update, because a list of files
+  says where to look: make it, and record the mismatch with `record_run_discrepancy` (step 6).
 - **Cover the code you add to at least 90%** — statements, branches, functions and lines: per file for
   every file you add, and every function and branch you add to an existing file exercised by a test.
   Measure the change, never the repository's overall number; where the repository has its own coverage
@@ -261,7 +276,8 @@ git worktree add ../<repo>-<KEY> -b <KEY>-<short-slug> origin/<default-branch>
 
 0. **Record what you built differently and what you decided — ONE `record_run_discrepancy` call**, before
    the pull request opens. A build-through (step 8) sends its `points`. Every decision you made where the
-   card left the HOW open goes in the SAME call as `decisions`:
+   card left the HOW open and a reviewer would want to know it — another choice was reasonable, or
+   something people or other work depend on follows from it — goes in the SAME call as `decisions`:
    `{ planSaid, chose, why, alternatives? }` — what the card said about it (`"nothing"` when it was
    silent), what you chose, why (the convention or the best practice you followed), and what you
    considered and did not take; up to 20, each field 1–2000 characters. The door keeps ONE record per
@@ -269,9 +285,11 @@ git worktree add ../<repo>-<KEY> -b <KEY>-<short-slug> origin/<default-branch>
    `DISCREPANCY_ALREADY_RECORDED`. It writes one record, shown in the card's **Run discrepancy**
    section, and one finding on the run — no comment — and answers `{ recordId, recorded }`. State the
    same deviations in the pull request's description, and list the decisions under **Decisions the run
-   made**. A missing record never stops delivery: on a refusal you cannot fix, open the pull request
-   anyway and write *"decision record missing: `<code or reason>`"* there and in your report. A run that
-   decided nothing and built through nothing makes no call.
+   made**. **A detail is recorded nowhere**: a name, a helper, a file, a test you changed because your
+   change broke it. A point under *Assumptions* that proves false is never a deviation, because the card
+   said it was unchecked. A missing record never stops delivery: on a refusal you cannot fix, open the
+   pull request anyway and write *"decision record missing: `<code or reason>`"* there and in your report.
+   A run that decided nothing and built through nothing makes no call.
 1. **Push and open the pull request**, ready for review (not a draft), against the default branch, with
    the card's key in the title as a label — e.g. `ACME-12 Add the export button`. Pass every label in
    the `gh pr create` call itself; adding one afterwards re-triggers CI. Include a **How to test**
@@ -306,18 +324,19 @@ A card seems wrong when it cannot be built as written: mis-scoped, premised on s
 exist (check the code first — a hunch is not evidence), missing its design, straddling two
 repositories, or contradicting itself. **Ask ONE question first:**
 
-> **Is the WHAT — the card's outcome and its acceptance criteria — unchanged, consistent with itself and
-> with shipped reality and other cards' scope, and reachable by this run alone?**
+> **Is the WHAT — the card's outcome, its boundary, its acceptance criteria and the results and contracts
+> in its Deliverables — unchanged, consistent with itself and with shipped reality and other cards' scope,
+> and reachable by this run alone?**
 
 #### Yes ⇒ BUILD THROUGH
 
-Build to the WHAT, open the pull request and walk the card to Implemented as on any run. Three shapes:
-a **false precondition** you can work around inside the card; **existing code** the plan never said to
-change, adapted only as far as the WHAT needs; a **planned HOW that cannot be built as written** while
-the outcome is reachable another way. A build-through changes the route, never the WHAT, and never
-touches another card — *no adjacent fix* and *no widening the card* still hold. It files **no planning
-bug**, reads no verdict, does **not** park the card at Planning, submits **no re-plan**, owes **no
-lesson**, and **never edits the card's body**.
+Build to the WHAT, open the pull request and walk the card to Implemented as on any run. Four shapes: a
+**better route** than the Approach; a **false precondition** you can work around inside the card;
+**existing code** the plan never said to change, adapted only as far as the WHAT needs; a **planned HOW
+that cannot be built as written** while the outcome is reachable another way. A build-through changes the
+route, never the WHAT, and never touches another card — *no adjacent fix* and *no widening the card*
+still hold. It files **no planning bug**, reads no verdict, does **not** park the card at Planning,
+submits **no re-plan**, owes **no lesson**, and **never edits the card's body**.
 
 **A name your card takes from an in-flight blocker is a reference, not a statement of shipped code.** A
 plan is often written while a card it waits on is still being built, so it cites that blocker's names
@@ -362,8 +381,9 @@ request's description. On a parent run, record each discrepancy on its own CHILD
 
 #### No ⇒ STOP: hand the correction to Motir's planner
 
-The WHAT must change, contradicts itself, shipped reality or another card's scope, or needs a person's
-decision or another card's unbuilt work. A manual or human executor, a UI card with no approved design,
+The WHAT must change, a contract in Deliverables cannot be delivered as stated (even when every criterion
+could still hold, because other work may rely on it), the WHAT contradicts itself, shipped reality or
+another card's scope, or needs a person's decision or another card's unbuilt work. A manual or human executor, a UI card with no approved design,
 a card straddling two repositories and a missing credential are always STOP, never a build-through.
 **Do not build it, do not quietly narrow it, and do not create the missing cards yourself** — a run
 creates no work item except a bug. Hand the WHAT to Motir's planner, in this order, each step once:
