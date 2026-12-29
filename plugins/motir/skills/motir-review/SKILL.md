@@ -1,6 +1,6 @@
 ---
 name: motir-review
-description: Review a Motir card's pull requests against the card and every card under it, then hand Motir ONE verdict — `motir review <KEY>` or `motir review <PR URL>`. Use when the user asks to review a card, review this PR, review a story before it merges, or says a review is waiting for their own review agent. This is the INTERACTIVE review a person runs from their own coding agent with their own Motir sign-in, not Motir's hosted review container. It builds one checklist row per acceptance criterion and uncovered promised result, runs a correctness pass over the code, and submits one verdict per run target through `submit_review_verdict`. A defect it finds that the verdict cannot carry — in code the pull requests did not touch, or one that belongs to another card — it logs as a bug the way `motir log bug` files one. It never approves, merges, pushes, claims, changes a status, edits a card or posts to the pull request; the verdict and the bugs it logs are its only writes, and a person still approves the merge.
+description: Review a Motir card's pull requests against the card and every card under it, then hand Motir ONE verdict — `motir review <KEY>` or `motir review <PR URL>`. Use when the user asks to review a card, review this PR, review a story before it merges, or says a review is waiting for their own review agent. This is the INTERACTIVE review a person runs from their own coding agent, not Motir's hosted one. It builds one checklist row per acceptance criterion and uncovered promised result, runs a correctness pass over the code, and submits one verdict per run target through `submit_review_verdict`. A defect the verdict cannot carry — in code the pull requests did not touch, or another card's — it logs as a bug the way `motir log bug` does. While it works, the card reads Reviewing on the Workbench. It writes only its review runs, its verdicts and those bugs: it never approves, merges, pushes, claims, changes a status, edits a card or posts to the pull request, and a person still approves the merge.
 ---
 
 # `motir review <KEY | PR URL>` — review a card and hand Motir the verdict
@@ -9,7 +9,8 @@ A card in **In review** waits for two things: an agent review of what its pull r
 person who approves the merge. This skill is the first of those, run by **you** with your own coding
 agent. It checks every acceptance criterion of the card and of every card under it against the code,
 looks for defects the criteria do not mention, and submits ONE verdict for each card that is reviewed
-on its own. Motir records it against the card, its bot posts it on the pull requests, and the person
+on its own. While you review, the card reads *Reviewing* on the Workbench, with the agent you run in and
+when you started. Motir records the verdict against the card, its bot posts it on the pull requests, and the person
 still decides the merge.
 
 Talk to Motir only through its MCP tools, named exactly as the server names them (your client may
@@ -33,6 +34,52 @@ the repository's own conventions (its coding convention, `get_coding_convention`
     this Motir workspace.
 - **A URL that is not GitHub** (GitLab, Bitbucket, anything else) is refused the same way: say Motir's
   review reads GitHub pull requests only, and stop.
+
+### Open the review run — before you read any code
+
+A review is a run in Motir, like a hosted one. Opening it turns the card's row on the Workbench to
+*Reviewing*, and stops anyone from starting a second review of the same card.
+
+- **Find the run targets first.** Step 6 defines one: a card whose own pull requests its tests run on.
+  Read the target and its children with `get_work_item` far enough to know which cards you will submit
+  a verdict for. A leaf with its own pull request is one card; a story whose children each deliver
+  their own pull request is one run per such child.
+- **For each run target, `start_review_run { key, harness, model, requestKey }`.** `harness` is your own
+  name as your makers write it (`Claude Code`, `Codex`, …). Leave `model` out when you do not know your
+  model id; do not guess one. `requestKey` names THIS review session: make one short random value (letters,
+  digits, `-` or `_`, up to 64) at the start and send the same one on every call of this session, so a
+  repeated call gives you your own run back. It answers one of:
+
+  | `outcome` | what to do |
+  |---|---|
+  | `started` | The run is open. Keep its `runId`. |
+  | `mine` | This session already opened it. Keep its `runId` and carry on. |
+  | `already_running` | Another review of this card is running. **Do not review this card.** Tell the person where it runs, who started it and when, from the answer. If they started it themselves in a session that has died, say that they can end it: `close_work_item_run { key, runId, outcome: "interrupted" }` with the `runId` it names, then ask for the review again. End it yourself only when they tell you to. Motir also ends a review it has not heard from for an hour. |
+
+- **When it refuses:**
+  - `REVIEW_TARGET_NOT_RUN_TARGET` — the refusal names the card this one is reviewed with. Open the run
+    on that card and review it instead.
+  - `REVIEW_NOTHING_TO_REVIEW` — the card delivers no pull request. Say so and stop for that card.
+  - **The tool is not in your list, or it fails in any other way** (an older Motir server, a refusal you
+    do not know) — tell the person that Motir could not record this review as a run, so the Workbench
+    will not read *Reviewing*, and **carry on**: review the card and submit its verdict as below. Skip
+    every report and close of a run you do not have. A missing run never stops a review.
+- **Report each step before you take it: `report_action { key, runId, action }`**, on the run target's
+  key and with ITS `runId` — *"reading the cards under ACME-12"*, *"running the export test"*. One line,
+  with no transcript, diff, file contents, prompt or secret in it. A report **with the `runId`** is the
+  only thing that keeps a review run open: your other Motir calls do not. **Send one at least every
+  20 minutes, for every review run you have open**, also during one long stretch of work and while you are
+  on another card of the same tree. Motir ends a review run it has not heard from for an hour, and the
+  card's row goes back to *Review to run*.
+- **`no_open_run` answered to a report** means the run is over. Call `start_review_run` once more for that
+  card with the same `requestKey`: `started` ⇒ use the new `runId` and carry on; `already_running` ⇒
+  someone else took the review over, so stop for that card and say so; anything else ⇒ carry on without
+  a run.
+- **Every run ends.** A verdict that is accepted (`decided` or `recorded`) ends its run by itself: do
+  nothing more. When you stop with no accepted verdict, close it, so that the card can be reviewed again
+  at once: **`close_work_item_run { key, runId, outcome }`** — `halted` when you could not finish,
+  `interrupted` when the person stopped you, `completed` when the review was done and its verdict was
+  not needed or not taken. Do this on every way out, an error included.
 
 ## 2. Read the card tree and check out the code
 
@@ -174,13 +221,13 @@ neither.
 
 | refusal | what to do |
 |---|---|
-| `REVIEW_VERDICT_LATE` | A push moved the head while you reviewed; the verdict was stored as late and decided nothing. Re-read the new head and review again **once**. If it moves again, report and stop. |
-| `REVIEW_VERDICT_SECOND` | That version already has a verdict. Report it and stop for that card. |
-| `REVIEW_NOT_YET_ASKED` | The project's review gate is on and the card's review has not been asked yet: no review is waiting at its current version, because its pull requests are not yet green and in review. Nothing was stored. Report it, and submit the same verdict again once the card's review is waiting. |
-| `REVIEW_TARGET_NOT_RUN_TARGET` | The card is reviewed as part of the run target the refusal names. Review that card instead. |
-| `REVIEW_NOTHING_TO_REVIEW` | The card delivers no pull request. Say so; nothing is owed. |
+| `REVIEW_VERDICT_LATE` | A push moved the head while you reviewed; the verdict was stored as late and decided nothing. Your review run is still open: carry on in it, unless a report answers `no_open_run` (step 1 says what to do). Re-read the new head and review again **once**. If it moves again, close the run `halted`, report and stop. |
+| `REVIEW_VERDICT_SECOND` | That version already has a verdict. Close the run `completed`, report it and stop for that card. |
+| `REVIEW_NOT_YET_ASKED` | The project's review gate is on and the card's review has not been asked yet: no review is waiting at its current version, because its pull requests are not yet green and in review. Nothing was stored. Close the run `halted`, report it, and submit the same verdict again once the card's review is waiting. |
+| `REVIEW_TARGET_NOT_RUN_TARGET` | The card is reviewed as part of the run target the refusal names. Close this card's run `halted` if you have one, and review that card instead, with its own review run (step 1). |
+| `REVIEW_NOTHING_TO_REVIEW` | The card delivers no pull request. Close the run `completed` if you have one and say so; nothing is owed. |
 | `INVALID_REVIEW_VERDICT` | The field it names is wrong (empty findings, a `met` row without evidence). Fix that field and submit again. |
-| a permission refusal | Your token lacks `work_item:edit` on the project. Say so and stop. |
+| a permission refusal | Your token lacks `work_item:edit` on the project. Say so and stop; that token opened no run either. |
 
 ## 8. Report to the person
 
@@ -188,12 +235,17 @@ The checklist (every row, with its evidence or what would settle it), the findin
 coding convention each repository was judged against (its version, or why there was none), every bug
 you logged (its key and title, or the existing bug you added your evidence to), and each verdict you
 submitted with its outcome: `decided` (an awaiting review was decided), `recorded` (the project's review
-gate is off; it is on the card's record), or the refusal.
+gate is off; it is on the card's record), or the refusal. Name every card you did not review because
+another review of it was already running, with where that one runs, and every card whose review Motir
+could not record as a run.
 
 ## What this skill never does
 
-It never approves or merges, pushes, claims a card or a run, changes a status, edits the reviewed card
-or any other, or comments on or posts to a pull request — from your account or anyone's. Motir's own
-bot posts the verdict on the pull requests. **It writes two things: the verdict call, and the bugs of
-step 5** — each bug with its `relates_to` link, or your evidence as a comment on the bug that already
-exists. A person still approves the merge.
+It never approves or merges, pushes, claims a card, changes a status, edits the reviewed card or any
+other, or comments on or posts to a pull request — from your account or anyone's. It never reports on or
+closes a run it did not open, except to end the person's own dead review when they ask for that. Motir's
+own bot posts the verdict on the pull requests. **It writes three things: the review runs of step 1
+(opened, reported and closed), the verdict call, and the bugs of step 5** — each bug with its
+`relates_to` link, or your evidence as a comment on the bug that already exists. The run records that a
+review is under way and nothing else: the card's status, its assignee and who built it stay as they
+were. A person still approves the merge.
